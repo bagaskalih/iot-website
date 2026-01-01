@@ -1,6 +1,10 @@
+"use client";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Navbar } from "@/components/ui/navbar";
+import { Toast } from "@/components/ui/toast";
+import { useEffect, useState } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,11 +26,29 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [toast, setToast] = useState("");
+  // Poll for unregistered scan globally
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/scan/latest-unregistered");
+        const data = await res.json();
+        if (data.uid) {
+          setToast("Unregistered card scanned. Please register it.");
+          setTimeout(() => setToast(""), 3000);
+        }
+      } catch (e) {}
+    }, 1500);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <Navbar />
+        <Toast message={toast} show={!!toast} />
         {children}
       </body>
     </html>

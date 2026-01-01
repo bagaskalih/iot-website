@@ -5,27 +5,27 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
-model Employee {
-  id         Int       @id @default(autoincrement())
-  name       String
-  email      String    @unique
-  rfidCard   RFIDCard? @relation(fields: [rfidCardId], references: [id])
-  rfidCardId Int?      @unique
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+model Card {
+  id        Int      @id @default(autoincrement())
+  uid       String   @unique
+  owner     String?
+  createdAt DateTime @default(now())
 }
 
-model RFIDCard {
-  id           Int       @id @default(autoincrement())
-  cardNumber   String    @unique
-  employee     Employee?
-  registeredAt DateTime  @default(now())
+model ScanLog {
+  id        Int      @id @default(autoincrement())
+  cardUid   String?
+  createdAt DateTime @default(now())
+
+  // No foreign key constraint, just store UID
+
+  @@index([cardUid])
 }
